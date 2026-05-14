@@ -1,0 +1,1868 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Employability OS API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: profile
+    description: User profile operations
+  - name: assessment
+    description: Assessment operations
+  - name: resume
+    description: Resume intelligence operations
+  - name: github
+    description: GitHub intelligence operations
+  - name: communication
+    description: Communication lab operations
+  - name: interviews
+    description: Mock interview operations
+  - name: roadmap
+    description: Career roadmap operations
+  - name: jobs
+    description: Job match operations
+  - name: analytics
+    description: Analytics operations
+  - name: dashboard
+    description: Dashboard operations
+  - name: admin
+    description: Admin operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ─── PROFILE ──────────────────────────────────────────────────────────────
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "404":
+          description: Not found
+    post:
+      operationId: createProfile
+      tags: [profile]
+      summary: Create user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  # ─── DASHBOARD ─────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall dashboard readiness summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/insights:
+    get:
+      operationId: getDashboardInsights
+      tags: [dashboard]
+      summary: Get quick insights panel
+      responses:
+        "200":
+          description: Quick insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardInsights"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  # ─── ASSESSMENT ─────────────────────────────────────────────────────────────
+  /assessments:
+    get:
+      operationId: listAssessments
+      tags: [assessment]
+      summary: List all assessments for current user
+      responses:
+        "200":
+          description: List of assessments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assessment"
+    post:
+      operationId: createAssessment
+      tags: [assessment]
+      summary: Start a new assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssessmentInput"
+      responses:
+        "201":
+          description: Assessment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assessment"
+
+  /assessments/{id}:
+    get:
+      operationId: getAssessment
+      tags: [assessment]
+      summary: Get assessment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assessment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assessment"
+    patch:
+      operationId: updateAssessment
+      tags: [assessment]
+      summary: Update assessment data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssessmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assessment"
+
+  /assessments/{id}/submit:
+    post:
+      operationId: submitAssessment
+      tags: [assessment]
+      summary: Submit assessment for AI analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assessment"
+
+  # ─── AI REPORT ─────────────────────────────────────────────────────────────
+  /reports:
+    get:
+      operationId: listReports
+      tags: [assessment]
+      summary: List all AI reports for current user
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReadinessReport"
+
+  /reports/{id}:
+    get:
+      operationId: getReport
+      tags: [assessment]
+      summary: Get a specific AI readiness report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessReport"
+
+  /reports/latest:
+    get:
+      operationId: getLatestReport
+      tags: [assessment]
+      summary: Get the most recent AI report
+      responses:
+        "200":
+          description: Latest report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessReport"
+
+  # ─── RESUME ─────────────────────────────────────────────────────────────────
+  /resume:
+    get:
+      operationId: getResume
+      tags: [resume]
+      summary: Get current user resume analysis
+      responses:
+        "200":
+          description: Resume analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeAnalysis"
+    post:
+      operationId: uploadResume
+      tags: [resume]
+      summary: Upload and parse a resume
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResumeInput"
+      responses:
+        "201":
+          description: Resume uploaded and parsed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeAnalysis"
+
+  /resume/rewrite:
+    post:
+      operationId: rewriteResume
+      tags: [resume]
+      summary: AI-rewrite resume bullet points
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResumeRewriteInput"
+      responses:
+        "200":
+          description: Rewritten resume
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeRewriteResult"
+
+  /resume/ats-score:
+    get:
+      operationId: getAtsScore
+      tags: [resume]
+      summary: Get ATS compatibility score
+      responses:
+        "200":
+          description: ATS score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AtsScore"
+
+  # ─── GITHUB ─────────────────────────────────────────────────────────────────
+  /github:
+    get:
+      operationId: getGithubAnalysis
+      tags: [github]
+      summary: Get GitHub intelligence analysis
+      responses:
+        "200":
+          description: GitHub analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GithubAnalysis"
+    post:
+      operationId: connectGithub
+      tags: [github]
+      summary: Connect GitHub account and trigger analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GithubConnectInput"
+      responses:
+        "201":
+          description: GitHub connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GithubAnalysis"
+
+  /github/repos:
+    get:
+      operationId: listGithubRepos
+      tags: [github]
+      summary: List analyzed GitHub repositories
+      responses:
+        "200":
+          description: Repository list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GithubRepo"
+
+  /github/repos/{repoId}:
+    get:
+      operationId: getGithubRepo
+      tags: [github]
+      summary: Get detailed analysis for a specific repo
+      parameters:
+        - name: repoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Repository detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GithubRepoDetail"
+
+  # ─── COMMUNICATION ───────────────────────────────────────────────────────────
+  /communication:
+    get:
+      operationId: getCommunicationAnalysis
+      tags: [communication]
+      summary: Get communication analysis summary
+      responses:
+        "200":
+          description: Communication analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunicationAnalysis"
+
+  /communication/sessions:
+    get:
+      operationId: listCommunicationSessions
+      tags: [communication]
+      summary: List practice sessions
+      responses:
+        "200":
+          description: Practice sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommunicationSession"
+    post:
+      operationId: createCommunicationSession
+      tags: [communication]
+      summary: Start a new communication practice session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunicationSessionInput"
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunicationSession"
+
+  /communication/sessions/{sessionId}:
+    get:
+      operationId: getCommunicationSession
+      tags: [communication]
+      summary: Get a specific communication session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunicationSession"
+    patch:
+      operationId: updateCommunicationSession
+      tags: [communication]
+      summary: Update communication session with recording data
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunicationSessionUpdate"
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunicationSession"
+
+  # ─── MOCK INTERVIEWS ─────────────────────────────────────────────────────────
+  /interviews:
+    get:
+      operationId: listInterviews
+      tags: [interviews]
+      summary: List mock interview sessions
+      responses:
+        "200":
+          description: Interview sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InterviewSession"
+    post:
+      operationId: createInterview
+      tags: [interviews]
+      summary: Start a new mock interview session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterviewInput"
+      responses:
+        "201":
+          description: Interview started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewSession"
+
+  /interviews/{id}:
+    get:
+      operationId: getInterview
+      tags: [interviews]
+      summary: Get interview session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Interview session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewSession"
+    patch:
+      operationId: updateInterview
+      tags: [interviews]
+      summary: Update interview session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterviewUpdate"
+      responses:
+        "200":
+          description: Updated interview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewSession"
+
+  /interviews/{id}/questions:
+    get:
+      operationId: getInterviewQuestions
+      tags: [interviews]
+      summary: Get adaptive questions for an interview
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Interview questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InterviewQuestion"
+
+  # ─── ROADMAP ─────────────────────────────────────────────────────────────────
+  /roadmap:
+    get:
+      operationId: getRoadmap
+      tags: [roadmap]
+      summary: Get personalized career roadmap
+      responses:
+        "200":
+          description: Roadmap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareerRoadmap"
+
+  /roadmap/tasks:
+    get:
+      operationId: listRoadmapTasks
+      tags: [roadmap]
+      summary: List all roadmap tasks
+      responses:
+        "200":
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoadmapTask"
+
+  /roadmap/tasks/{taskId}:
+    patch:
+      operationId: updateRoadmapTask
+      tags: [roadmap]
+      summary: Update task completion status
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoadmapTaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoadmapTask"
+
+  # ─── SKILLS ──────────────────────────────────────────────────────────────────
+  /skills:
+    get:
+      operationId: getSkillMap
+      tags: [roadmap]
+      summary: Get current skill map / gap analysis
+      responses:
+        "200":
+          description: Skill map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillMap"
+
+  # ─── JOBS ───────────────────────────────────────────────────────────────────
+  /jobs:
+    get:
+      operationId: listJobMatches
+      tags: [jobs]
+      summary: List matched jobs with compatibility scores
+      responses:
+        "200":
+          description: Job matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JobMatch"
+
+  /jobs/{id}:
+    get:
+      operationId: getJobMatch
+      tags: [jobs]
+      summary: Get detailed job match info
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job match detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobMatch"
+
+  # ─── ANALYTICS ─────────────────────────────────────────────────────────────
+  /analytics/readiness-history:
+    get:
+      operationId: getReadinessHistory
+      tags: [analytics]
+      summary: Get historical readiness score over time
+      responses:
+        "200":
+          description: Readiness history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReadinessHistoryPoint"
+
+  /analytics/skill-progress:
+    get:
+      operationId: getSkillProgress
+      tags: [analytics]
+      summary: Get skill improvement over time
+      responses:
+        "200":
+          description: Skill progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillProgressPoint"
+
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      tags: [analytics]
+      summary: Get comprehensive analytics overview
+      responses:
+        "200":
+          description: Analytics overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsOverview"
+
+  # ─── ADMIN ─────────────────────────────────────────────────────────────────
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all platform users (admin only)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserList"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get platform-wide statistics
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/flagged-resumes:
+    get:
+      operationId: listFlaggedResumes
+      tags: [admin]
+      summary: List flagged resumes for moderation
+      responses:
+        "200":
+          description: Flagged resumes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlaggedResume"
+
+  # ─── NOTIFICATIONS ──────────────────────────────────────────────────────────
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [dashboard]
+      summary: List user notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      tags: [dashboard]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    # ─── PROFILE ───────────────────────────────────────────────────────────────
+    UserProfile:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        degree:
+          type: ["string", "null"]
+        graduationYear:
+          type: ["integer", "null"]
+        college:
+          type: ["string", "null"]
+        preferredRole:
+          type: ["string", "null"]
+        preferredCompanies:
+          type: array
+          items:
+            type: string
+        experienceLevel:
+          type: string
+          enum: [fresher, junior, mid, senior]
+        githubConnected:
+          type: boolean
+        linkedinConnected:
+          type: boolean
+        portfolioUrl:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [user, recruiter, admin, college]
+        onboardingComplete:
+          type: boolean
+        createdAt:
+          type: string
+
+    UserProfileInput:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        degree:
+          type: string
+        graduationYear:
+          type: integer
+        college:
+          type: string
+        preferredRole:
+          type: string
+        preferredCompanies:
+          type: array
+          items:
+            type: string
+        experienceLevel:
+          type: string
+          enum: [fresher, junior, mid, senior]
+        portfolioUrl:
+          type: string
+
+    UserProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        degree:
+          type: string
+        graduationYear:
+          type: integer
+        college:
+          type: string
+        preferredRole:
+          type: string
+        preferredCompanies:
+          type: array
+          items:
+            type: string
+        experienceLevel:
+          type: string
+          enum: [fresher, junior, mid, senior]
+        portfolioUrl:
+          type: string
+        onboardingComplete:
+          type: boolean
+
+    # ─── DASHBOARD ─────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [readinessScore, readinessLabel, hiringProbability, marketReadiness, percentile, breakdown, lastUpdated]
+      properties:
+        readinessScore:
+          type: integer
+        readinessLabel:
+          type: string
+        hiringProbability:
+          type: integer
+        marketReadiness:
+          type: string
+        percentile:
+          type: integer
+        lastUpdated:
+          type: string
+        breakdown:
+          type: object
+          required: [technicalSkills, resumeStrength, communication, portfolioQuality, githubActivity, professionalPresence]
+          properties:
+            technicalSkills:
+              $ref: "#/components/schemas/BreakdownItem"
+            resumeStrength:
+              $ref: "#/components/schemas/BreakdownItem"
+            communication:
+              $ref: "#/components/schemas/BreakdownItem"
+            portfolioQuality:
+              $ref: "#/components/schemas/BreakdownItem"
+            githubActivity:
+              $ref: "#/components/schemas/BreakdownItem"
+            professionalPresence:
+              $ref: "#/components/schemas/BreakdownItem"
+        radarData:
+          type: array
+          items:
+            $ref: "#/components/schemas/RadarPoint"
+        interviewRisks:
+          type: array
+          items:
+            type: string
+
+    BreakdownItem:
+      type: object
+      required: [score, trend]
+      properties:
+        score:
+          type: integer
+        trend:
+          type: string
+          enum: [up, down, stable]
+
+    RadarPoint:
+      type: object
+      required: [skill, score, fullMark]
+      properties:
+        skill:
+          type: string
+        score:
+          type: integer
+        fullMark:
+          type: integer
+
+    DashboardInsights:
+      type: object
+      required: [strongestSkill, biggestWeakness, criticalRisk, nextAction]
+      properties:
+        strongestSkill:
+          type: string
+        biggestWeakness:
+          type: string
+        criticalRisk:
+          type: string
+        nextAction:
+          type: string
+
+    ActivityItem:
+      type: object
+      required: [id, type, message, timestamp]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [assessment, resume, github, communication, interview, roadmap, job]
+        message:
+          type: string
+        timestamp:
+          type: string
+
+    # ─── ASSESSMENT ─────────────────────────────────────────────────────────────
+    Assessment:
+      type: object
+      required: [id, userId, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        status:
+          type: string
+          enum: [draft, in_progress, submitted, analyzed]
+        targetRole:
+          type: ["string", "null"]
+        resumeUploaded:
+          type: boolean
+        githubConnected:
+          type: boolean
+        linkedinConnected:
+          type: boolean
+        voiceRecorded:
+          type: boolean
+        questionsCompleted:
+          type: boolean
+        reportId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    AssessmentInput:
+      type: object
+      properties:
+        targetRole:
+          type: string
+
+    AssessmentUpdate:
+      type: object
+      properties:
+        targetRole:
+          type: string
+        resumeUploaded:
+          type: boolean
+        githubConnected:
+          type: boolean
+        linkedinConnected:
+          type: boolean
+        voiceRecorded:
+          type: boolean
+        questionsCompleted:
+          type: boolean
+
+    # ─── REPORT ──────────────────────────────────────────────────────────────
+    ReadinessReport:
+      type: object
+      required: [id, assessmentId, userId, readinessScore, readinessLevel, percentile, targetRole, executiveSummary, createdAt]
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        userId:
+          type: integer
+        readinessScore:
+          type: integer
+        readinessLevel:
+          type: string
+        percentile:
+          type: integer
+        targetRole:
+          type: string
+        executiveSummary:
+          type: string
+        strengths:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportCard"
+        weaknesses:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportCard"
+        interviewFailureForecast:
+          type: array
+          items:
+            $ref: "#/components/schemas/FailureForecastItem"
+        skillGaps:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillGapItem"
+        communicationMetrics:
+          $ref: "#/components/schemas/CommunicationMetrics"
+        resumeFindings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumeIssue"
+        githubHighlights:
+          type: array
+          items:
+            type: string
+        improvementTasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImprovementTask"
+        createdAt:
+          type: string
+
+    ReportCard:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+
+    FailureForecastItem:
+      type: object
+      required: [round, risk, reason]
+      properties:
+        round:
+          type: string
+        risk:
+          type: string
+          enum: [low, medium, high]
+        reason:
+          type: string
+
+    SkillGapItem:
+      type: object
+      required: [skill, required, current]
+      properties:
+        skill:
+          type: string
+        required:
+          type: integer
+        current:
+          type: integer
+
+    CommunicationMetrics:
+      type: object
+      properties:
+        fillerWords:
+          type: integer
+        speakingSpeed:
+          type: integer
+        confidenceScore:
+          type: integer
+        clarityScore:
+          type: integer
+        pauseCount:
+          type: integer
+
+    ResumeIssue:
+      type: object
+      required: [type, description, severity]
+      properties:
+        type:
+          type: string
+          enum: [ats, keyword, bullet, format, achievement]
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+
+    ImprovementTask:
+      type: object
+      required: [task, priority, category]
+      properties:
+        task:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high]
+        category:
+          type: string
+
+    # ─── RESUME ──────────────────────────────────────────────────────────────
+    ResumeAnalysis:
+      type: object
+      required: [id, userId, fileName, overallScore, atsScore, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        fileName:
+          type: string
+        overallScore:
+          type: integer
+        atsScore:
+          type: integer
+        recruiterReadabilityScore:
+          type: integer
+        extractedSkills:
+          type: array
+          items:
+            type: string
+        extractedProjects:
+          type: array
+          items:
+            type: string
+        extractedCertifications:
+          type: array
+          items:
+            type: string
+        issues:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResumeIssue"
+        keywordsMissing:
+          type: array
+          items:
+            type: string
+        keywordsPresent:
+          type: array
+          items:
+            type: string
+        improvementSuggestions:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    ResumeInput:
+      type: object
+      required: [fileName, content]
+      properties:
+        fileName:
+          type: string
+        content:
+          type: string
+        targetRole:
+          type: string
+
+    ResumeRewriteInput:
+      type: object
+      required: [bullets]
+      properties:
+        bullets:
+          type: array
+          items:
+            type: string
+        targetRole:
+          type: string
+
+    ResumeRewriteResult:
+      type: object
+      required: [original, improved]
+      properties:
+        original:
+          type: array
+          items:
+            type: string
+        improved:
+          type: array
+          items:
+            type: string
+
+    AtsScore:
+      type: object
+      required: [score, passedChecks, failedChecks]
+      properties:
+        score:
+          type: integer
+        passedChecks:
+          type: array
+          items:
+            type: string
+        failedChecks:
+          type: array
+          items:
+            type: string
+
+    # ─── GITHUB ──────────────────────────────────────────────────────────────
+    GithubAnalysis:
+      type: object
+      required: [id, userId, username, repoCount, overallScore, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        repoCount:
+          type: integer
+        overallScore:
+          type: integer
+        topLanguages:
+          type: array
+          items:
+            type: string
+        totalCommits:
+          type: integer
+        deployedProjects:
+          type: integer
+        streakDays:
+          type: integer
+        activityLevel:
+          type: string
+          enum: [inactive, low, moderate, high, very_high]
+        commitHeatmap:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeatmapEntry"
+        createdAt:
+          type: string
+
+    HeatmapEntry:
+      type: object
+      required: [date, count]
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+
+    GithubRepo:
+      type: object
+      required: [id, analysisId, name, language, complexityScore, architectureScore, documentationScore, recruiterScore]
+      properties:
+        id:
+          type: integer
+        analysisId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        language:
+          type: string
+        stars:
+          type: integer
+        forks:
+          type: integer
+        isDeployed:
+          type: boolean
+        complexityScore:
+          type: integer
+        architectureScore:
+          type: integer
+        documentationScore:
+          type: integer
+        recruiterScore:
+          type: integer
+        isOriginal:
+          type: boolean
+        topics:
+          type: array
+          items:
+            type: string
+
+    GithubRepoDetail:
+      type: object
+      required: [id, name, complexityScore, architectureScore, documentationScore, recruiterScore, strengths, improvements]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        language:
+          type: string
+        stars:
+          type: integer
+        forks:
+          type: integer
+        isDeployed:
+          type: boolean
+        complexityScore:
+          type: integer
+        architectureScore:
+          type: integer
+        documentationScore:
+          type: integer
+        recruiterScore:
+          type: integer
+        isOriginal:
+          type: boolean
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        codeMaturityLevel:
+          type: string
+
+    GithubConnectInput:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+
+    # ─── COMMUNICATION ───────────────────────────────────────────────────────
+    CommunicationAnalysis:
+      type: object
+      required: [id, userId, overallScore, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        overallScore:
+          type: integer
+        fillerWordScore:
+          type: integer
+        paceScore:
+          type: integer
+        clarityScore:
+          type: integer
+        confidenceScore:
+          type: integer
+        storytellingScore:
+          type: integer
+        sessionCount:
+          type: integer
+        lastSessionAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CommunicationSession:
+      type: object
+      required: [id, userId, type, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+          enum: [intro, project_explanation, strengths_weaknesses, leadership, behavioral]
+        status:
+          type: string
+          enum: [pending, recorded, analyzed]
+        transcript:
+          type: ["string", "null"]
+        fillerWords:
+          type: ["integer", "null"]
+        speakingSpeed:
+          type: ["integer", "null"]
+        confidenceScore:
+          type: ["integer", "null"]
+        clarityScore:
+          type: ["integer", "null"]
+        overallScore:
+          type: ["integer", "null"]
+        feedback:
+          type: ["string", "null"]
+        durationSeconds:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    CommunicationSessionInput:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [intro, project_explanation, strengths_weaknesses, leadership, behavioral]
+
+    CommunicationSessionUpdate:
+      type: object
+      properties:
+        transcript:
+          type: string
+        durationSeconds:
+          type: integer
+        status:
+          type: string
+          enum: [pending, recorded, analyzed]
+
+    # ─── INTERVIEWS ──────────────────────────────────────────────────────────
+    InterviewSession:
+      type: object
+      required: [id, userId, mode, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        mode:
+          type: string
+          enum: [hr, technical, startup, aggressive]
+        status:
+          type: string
+          enum: [scheduled, in_progress, completed]
+        targetRole:
+          type: ["string", "null"]
+        overallScore:
+          type: ["integer", "null"]
+        fillerWordCount:
+          type: ["integer", "null"]
+        confidenceScore:
+          type: ["integer", "null"]
+        technicalScore:
+          type: ["integer", "null"]
+        communicationScore:
+          type: ["integer", "null"]
+        feedback:
+          type: ["string", "null"]
+        questionsAnswered:
+          type: integer
+        totalQuestions:
+          type: integer
+        createdAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+
+    InterviewInput:
+      type: object
+      required: [mode]
+      properties:
+        mode:
+          type: string
+          enum: [hr, technical, startup, aggressive]
+        targetRole:
+          type: string
+
+    InterviewUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [scheduled, in_progress, completed]
+        overallScore:
+          type: integer
+        fillerWordCount:
+          type: integer
+        confidenceScore:
+          type: integer
+        technicalScore:
+          type: integer
+        communicationScore:
+          type: integer
+        feedback:
+          type: string
+        questionsAnswered:
+          type: integer
+
+    InterviewQuestion:
+      type: object
+      required: [id, sessionId, text, category, difficulty]
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        text:
+          type: string
+        category:
+          type: string
+          enum: [behavioral, technical, situational, motivation]
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        expectedAnswer:
+          type: ["string", "null"]
+        orderIndex:
+          type: integer
+
+    # ─── ROADMAP ─────────────────────────────────────────────────────────────
+    CareerRoadmap:
+      type: object
+      required: [id, userId, targetRole, weeks, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        targetRole:
+          type: string
+        currentWeek:
+          type: integer
+        totalWeeks:
+          type: integer
+        completionPercentage:
+          type: integer
+        weeks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoadmapWeek"
+        createdAt:
+          type: string
+
+    RoadmapWeek:
+      type: object
+      required: [weekNumber, title, tasks]
+      properties:
+        weekNumber:
+          type: integer
+        title:
+          type: string
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoadmapTask"
+
+    RoadmapTask:
+      type: object
+      required: [id, title, category, priority, completed]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [resume, github, communication, interview, skills, deployment, networking]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        completed:
+          type: boolean
+        dueDate:
+          type: ["string", "null"]
+        weekNumber:
+          type: integer
+
+    RoadmapTaskUpdate:
+      type: object
+      required: [completed]
+      properties:
+        completed:
+          type: boolean
+
+    # ─── SKILLS ──────────────────────────────────────────────────────────────
+    SkillMap:
+      type: object
+      required: [userId, skills, targetRole, overallGapScore]
+      properties:
+        userId:
+          type: integer
+        targetRole:
+          type: string
+        overallGapScore:
+          type: integer
+        skills:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillNode"
+
+    SkillNode:
+      type: object
+      required: [name, currentLevel, targetLevel, category, status]
+      properties:
+        name:
+          type: string
+        currentLevel:
+          type: integer
+        targetLevel:
+          type: integer
+        category:
+          type: string
+          enum: [technical, communication, domain, tools, soft_skills]
+        status:
+          type: string
+          enum: [strong, improving, weak, missing]
+
+    # ─── JOBS ────────────────────────────────────────────────────────────────
+    JobMatch:
+      type: object
+      required: [id, title, company, compatibilityScore, interviewProbability, location]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        salaryRange:
+          type: ["string", "null"]
+        compatibilityScore:
+          type: integer
+        interviewProbability:
+          type: integer
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        missingSkills:
+          type: array
+          items:
+            type: string
+        matchedSkills:
+          type: array
+          items:
+            type: string
+        jobType:
+          type: string
+          enum: [full_time, part_time, contract, internship]
+        experienceRequired:
+          type: string
+        postedAt:
+          type: string
+
+    # ─── ANALYTICS ─────────────────────────────────────────────────────────
+    ReadinessHistoryPoint:
+      type: object
+      required: [date, score]
+      properties:
+        date:
+          type: string
+        score:
+          type: integer
+
+    SkillProgressPoint:
+      type: object
+      required: [date, skill, score]
+      properties:
+        date:
+          type: string
+        skill:
+          type: string
+        score:
+          type: integer
+
+    AnalyticsOverview:
+      type: object
+      required: [totalAssessments, totalInterviews, avgReadinessScore, communicationImprovement, githubActivityTrend, topSkillGains]
+      properties:
+        totalAssessments:
+          type: integer
+        totalInterviews:
+          type: integer
+        avgReadinessScore:
+          type: integer
+        communicationImprovement:
+          type: integer
+        githubActivityTrend:
+          type: string
+          enum: [improving, stable, declining]
+        topSkillGains:
+          type: array
+          items:
+            type: string
+
+    # ─── ADMIN ─────────────────────────────────────────────────────────────
+    AdminUser:
+      type: object
+      required: [id, name, email, role, readinessScore, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        readinessScore:
+          type: ["integer", "null"]
+        college:
+          type: ["string", "null"]
+        preferredRole:
+          type: ["string", "null"]
+        assessmentCount:
+          type: integer
+        createdAt:
+          type: string
+
+    AdminUserList:
+      type: object
+      required: [users, total, page, limit]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUser"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AdminStats:
+      type: object
+      required: [totalUsers, totalAssessments, avgReadinessScore, activeToday, resumesScanned, githubReposEvaluated, interviewsConducted, accuracyRate]
+      properties:
+        totalUsers:
+          type: integer
+        totalAssessments:
+          type: integer
+        avgReadinessScore:
+          type: integer
+        activeToday:
+          type: integer
+        resumesScanned:
+          type: integer
+        githubReposEvaluated:
+          type: integer
+        interviewsConducted:
+          type: integer
+        accuracyRate:
+          type: integer
+
+    FlaggedResume:
+      type: object
+      required: [id, userId, userName, fileName, flagReason, flaggedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        fileName:
+          type: string
+        flagReason:
+          type: string
+        flaggedAt:
+          type: string
+
+    # ─── NOTIFICATIONS ──────────────────────────────────────────────────────
+    Notification:
+      type: object
+      required: [id, userId, type, message, read, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+          enum: [readiness, github, communication, interview, job, system]
+        message:
+          type: string
+        read:
+          type: boolean
+        createdAt:
+          type: string
